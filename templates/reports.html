@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h1>Library Usage Reports</h1>
+<div class="stats"><div class="stat"><b>{{d.month_issues}}</b>Issues this month</div><div class="stat"><b>{{d.total_issues}}</b>Total issues</div>
+<div class="stat"><b>Rs {{d.fines}}</b>Fines collected</div></div>
+<p style="margin-top:12px"><a class="btn gray" href="{{url_for('export',what='books')}}">Export catalogue CSV</a> <a class="btn gray" href="{{url_for('export',what='transactions')}}">Export transactions CSV</a> <button class="btn" onclick="window.print()">Print</button></p>
+<div class="grid2"><div><h2>Most borrowed books</h2><table>{% for x in d.top_books %}<tr><td>{{x.title}}</td><td style="width:45%"><div class="bar" style="width:{{ (x.c*100/mx)|int }}%"></div></td><td>{{x.c}}</td></tr>{% else %}<tr><td>No data</td></tr>{% endfor %}</table></div>
+<div><h2>Most active members</h2><table>{% for x in d.top_members %}<tr><td>{{x.name}}</td><td>{{x.c}}</td></tr>{% else %}<tr><td>No data</td></tr>{% endfor %}</table></div>
+<div><h2>Issues by category</h2><table>{% for x in d.by_category %}<tr><td>{{x.cat}}</td><td>{{x.c}}</td></tr>{% else %}<tr><td>No data</td></tr>{% endfor %}</table></div>
+<div><h2>Monthly trend</h2><table>{% for x in d.monthly %}<tr><td>{{x.mth}}</td><td>{{x.c}}</td></tr>{% else %}<tr><td>No data</td></tr>{% endfor %}</table></div></div>
+<h2>Overdue books</h2><table><tr><th>Book</th><th>Member</th><th>Phone</th><th>Due</th><th>Fine</th></tr>
+{% for r in d.overdue %}<tr><td>{{r.title}}</td><td>{{r.name}}</td><td>{{r.phone}}</td><td class="late">{{r.due_date}}</td><td>Rs {{r.fine_now}}</td></tr>{% else %}<tr><td colspan="5">None 🎉</td></tr>{% endfor %}</table>
+<h2>Books never issued</h2><table>{% for x in d.never %}<tr><td>{{x.title}}</td><td>{{x.author}}</td></tr>{% else %}<tr><td>None</td></tr>{% endfor %}</table>{% endblock %}

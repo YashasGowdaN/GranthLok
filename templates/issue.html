@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Issue Book</h1><div class="card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p>Barcode scanner tip: click a field and scan - the scanner types the code and presses Enter.</p>
+<label>Book Accession No. / ISBN</label><input name="book" required autofocus>
+<label>Member Code</label><input name="member" required><label>Loan days</label><input type="number" name="days" value="{{days}}" min="1">
+<p><button class="btn">Issue</button></p></form></div>{% endblock %}

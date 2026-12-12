@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>☁ Search Online Books</h1>
+<p>Search Open Library and Google Books (when configured). Students can discover titles; only librarians and admins can import them into this library.</p>
+<form class="row" method="get"><input name="q" value="{{term}}" placeholder="Enter book title, author or ISBN" required autofocus><button class="btn">Search online</button><a class="btn gray" href="{{url_for('books')}}">Back to catalogue</a></form>
+{% if error %}<div class="flash err">{{error}}</div>{% endif %}
+{% if term and not error %}<h2>Results for “{{term}}”</h2>{% if not results %}<p>No matching books were found.</p>{% endif %}{% endif %}
+{% for b in results %}<section class="card" style="display:flex;gap:16px;margin:16px 0;padding:16px;align-items:flex-start">
+{% if b.cover %}<img src="{{b.cover}}" alt="Book cover" loading="lazy" onerror="this.style.display='none'" style="width:90px;max-height:130px;object-fit:contain">{% endif %}
+<div style="flex:1"><h3>{{b.title}}</h3><p>{{b.source}} {% if b.link %} · <a href="{{b.link}}" target="_blank" rel="noopener noreferrer">View book / available reading options</a>{% endif %}</p><p><b>Author:</b> {{b.author or 'Not listed'}} · <b>Year:</b> {{b.year or 'Not listed'}}</p><p><b>Publisher:</b> {{b.publisher or 'Not listed'}} · <b>ISBN:</b> {{b.isbn or 'Not listed'}}</p><p><b>Category:</b> {{b.category or 'Not listed'}}</p>
+{% if b.description %}<details><summary>Description</summary><p>{{b.description|striptags}}</p></details>{% endif %}
+{% if session.role != 'student' %}<form method="post" action="{{url_for('cloud_book_import')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}">{% for field in ['title','author','isbn','category','publisher','year'] %}<input type="hidden" name="{{field}}" value="{{b[field]}}">{% endfor %}<button class="btn">Import into my library</button></form>{% else %}<small>Ask a librarian to import this title.</small>{% endif %}
+</div></section>{% endfor %}{% endblock %}

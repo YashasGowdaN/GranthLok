@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>{{ 'Edit' if edit else 'Add' }} Book</h1><div class="card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="grid2">
+<div><label>Accession No. / Barcode *</label><input name="accession_no" value="{{b.accession_no}}" required autofocus></div>
+<div><label>Title *</label><input name="title" value="{{b.title}}" required></div>
+<div><label>Author</label><input name="author" value="{{b.author or ''}}"></div><div><label>ISBN</label><input name="isbn" value="{{b.isbn or ''}}"></div>
+<div><label>Category</label><input name="category" value="{{b.category or ''}}"></div><div><label>Publisher</label><input name="publisher" value="{{b.publisher or ''}}"></div>
+<div><label>Year</label><input name="year" value="{{b.year or ''}}"></div><div><label>Copies</label><input type="number" min="0" name="copies" value="{{b.copies if b.copies is defined else 1}}"></div></div>
+<p><button class="btn">Save</button> <a class="btn gray" href="{{url_for('books')}}">Cancel</a></p></form></div>{% endblock %}

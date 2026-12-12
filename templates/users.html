@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h1>User accounts</h1><p>Create individual email-and-password logins. All accounts use the same library catalogue and records.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Email address</label><input type="email" name="email" maxlength="254" autocomplete="email" required>
+<label>Temporary password (minimum 10 characters)</label><input type="password" name="password" minlength="10" autocomplete="new-password" required>
+<label>Role</label><select name="role"><option value="librarian">Librarian</option><option value="student">Student (read-only catalogue)</option><option value="admin">Admin</option></select>
+<p><button class="btn">Create account</button></p></form></div>
+<div class="card"><h2>Existing accounts</h2><div class="table-wrap"><table><thead><tr><th>Email / login</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{% if u.email %}{{u.email}}{% else %}<form method="post" action="{{url_for('user_email_update',uid=u.id)}}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="email" name="email" placeholder="Add email for legacy account" required><button class="btn" type="submit">Save email</button></form>{% endif %}</td><td>{{u.role|title}}</td><td>{{'Active' if u.is_active else 'Disabled'}}</td><td>{% if u.id != session.user_id %}<form method="post" action="{{url_for('user_toggle',uid=u.id)}}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">{{'Disable' if u.is_active else 'Enable'}}</button></form>{% else %}Current account{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

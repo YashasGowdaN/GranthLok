@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>Members</h1>
+<form class="row"><input name="q" value="{{term}}" placeholder="Search name, code, phone"><button class="btn">Search</button><a class="btn" href="{{url_for('member_add')}}">+ Add</a></form>
+<table><tr><th>Code</th><th>Name</th><th>Type</th><th>Phone</th><th>Address</th><th>Holding</th><th></th></tr>
+{% for m in rows %}<tr><td>{{m.member_code}}</td><td>{{m.name}}</td><td>{{m.member_type}}</td><td>{{m.phone}}</td><td>{{m.address}}</td><td>{{m.holding}}</td>
+<td><a class="btn sm" href="{{url_for('member_edit',mid=m.id)}}">Edit</a>
+<form class="inline" method="post" action="{{url_for('member_delete',mid=m.id)}}" onsubmit="return confirm('Delete this member?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm red">Del</button></form></td></tr>
+{% else %}<tr><td colspan="7">No members found.</td></tr>{% endfor %}</table>{% endblock %}

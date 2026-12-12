@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>Book Catalogue</h1>
+<form class="row"><input name="q" value="{{term}}" placeholder="Search title, author, ISBN, accession, category" autofocus>
+<button class="btn">Search</button><a class="btn gray" href="{{url_for('cloud_book_search')}}">☁ Search Online Books</a><a class="btn gray" href="{{url_for('shared_cloud_books')}}">Shared Cloud Catalogue</a>{% if session.role != 'student' %}<a class="btn" href="{{url_for('book_add')}}">+ Add</a><a class="btn gray" href="{{url_for('export',what='books')}}">CSV</a>{% endif %}</form>
+<table><tr><th>Acc. No</th><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Avail/Total</th>{% if session.role != 'student' %}<th></th>{% endif %}</tr>
+{% for b in rows %}<tr><td>{{b.accession_no}}</td><td>{{b.title}}</td><td>{{b.author}}</td><td>{{b.category}}</td><td>{{b.isbn}}</td>
+<td>{{b.available}}/{{b.copies}}</td>{% if session.role != 'student' %}<td><a class="btn sm" href="{{url_for('book_edit',bid=b.id)}}">Edit</a>
+<form class="inline" method="post" action="{{url_for('book_delete',bid=b.id)}}" onsubmit="return confirm('Delete this book?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm red">Del</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="7">No books found.</td></tr>{% endfor %}</table>{% endblock %}

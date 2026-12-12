@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>{{lib}} - Dashboard</h1>
+<div class="stats"><div class="stat"><b>{{s.titles}}</b>Titles</div><div class="stat"><b>{{s.copies}}</b>Total copies</div>
+<div class="stat"><b>{{s.members}}</b>Members</div><div class="stat"><b>{{s.issued}}</b>Currently issued</div>
+<div class="stat"><b class="late">{{s.overdue}}</b>Overdue</div></div>
+<h2>Recent transactions</h2><table><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th></tr>
+{% for r in recent %}<tr><td>{{r.title}}</td><td>{{r.name}}</td><td>{{r.issue_date}}</td><td>{{r.due_date}}</td><td>{{r.return_date or '-'}}</td></tr>
+{% else %}<tr><td colspan="5">No transactions yet.</td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>{{ 'Edit' if edit else 'Add' }} Member</h1><div class="card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="grid2">
+<div><label>Member Code / Card No. *</label><input name="member_code" value="{{m.member_code}}" required autofocus></div>
+<div><label>Name *</label><input name="name" value="{{m.name}}" required></div>
+<div><label>Type</label><select name="member_type">{% for t in ['Reader','Student','Teacher'] %}<option {{'selected' if m.member_type==t}}>{{t}}</option>{% endfor %}</select></div>
+<div><label>Phone</label><input name="phone" value="{{m.phone or ''}}"></div></div>
+<label>Address</label><input name="address" value="{{m.address or ''}}"><p><button class="btn">Save</button> <a class="btn gray" href="{{url_for('members')}}">Cancel</a></p></form></div>{% endblock %}

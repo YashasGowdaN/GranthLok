@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<h1>☁ Shared Cloud Catalogue</h1>
+<p>Search the public online book catalogue below, or sync metadata across GranthLok libraries when Firebase Firestore is connected.</p>
+{% if firebase_configured %}
+  {% if session.role in ["admin", "librarian"] %}
+  <p><form class="inline" method="post" action="{{url_for('sync_all')}}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Sync all local books</button></form></p>
+  {% endif %}
+  {% if rows is none %}<div class="flash err">Community sharing is unavailable. Check Firebase credentials and permissions. Public search remains available below.</div>{% endif %}
+{% else %}
+  <div class="flash info">Local &amp; public online search is ready below. Firebase community sync across libraries is optional and off by default.</div>
+{% endif %}
+<form class="row" method="get"><input name="q" value="{{term}}" placeholder="Search public and shared books by title, author, ISBN or category"><button class="btn">Search cloud</button><a class="btn gray" href="{{url_for('books')}}">Back to catalogue</a></form>
+{% if rows %}<h2>Community shared books</h2><div class="card"><div class="table-wrap"><table><thead><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Publisher</th><th>Year</th><th>Source library</th>{% if session.role != 'student' %}<th>Action</th>{% endif %}</tr></thead><tbody>
+{% for b in rows %}<tr><td>{{b.title}}</td><td>{{b.author or '—'}}</td><td>{{b.isbn or '—'}}</td><td>{{b.category or '—'}}</td><td>{{b.publisher or '—'}}</td><td>{{b.year or '—'}}</td><td>{{b.source_library or 'GranthLok'}}</td>{% if session.role != 'student' %}<td><form method="post" action="{{url_for('shared_cloud_book_import')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}">{% for field in ['title','author','isbn','category','publisher','year'] %}<input type="hidden" name="{{field}}" value="{{b.get(field,'')}}">{% endfor %}<button class="btn sm">Import locally</button></form></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div></div>{% elif rows == [] %}<p>No shared books found in Firebase.</p>{% endif %}
+<h2>Public online catalogue</h2>
+{% for e in errors %}<p class="flash err">{{e}}</p>{% endfor %}
+{% if not term %}<p>Enter a book name, author, or ISBN above to search Open Library without an API key.</p>{% elif not errors and not public %}<p>No public results returned.</p>{% endif %}
+{% for b in public %}<section class="card" style="display:flex;gap:16px;align-items:flex-start">{% if b.cover %}<img src="{{b.cover}}" alt="Book cover" width="80" loading="lazy" onerror="this.style.display='none'">{% endif %}<div style="flex:1"><h3>{{b.title}}</h3><p>{{b.author or 'Author not listed'}} · {{b.year or 'Year N/A'}} · {{b.source}}</p><p>ISBN: {{b.isbn or 'Not listed'}}</p><p>{% if b.link %}<a href="{{b.link}}" target="_blank" rel="noopener noreferrer">View book / available reading options</a>{% endif %}</p>{% if session.role != 'student' %}<form method="post" action="{{url_for('cloud_book_import')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}">{% for field in ['title','author','isbn','category','publisher','year'] %}<input type="hidden" name="{{field}}" value="{{b[field]}}">{% endfor %}<button class="btn">Import metadata locally</button></form>{% endif %}</div></section>{% endfor %}{% endblock %}

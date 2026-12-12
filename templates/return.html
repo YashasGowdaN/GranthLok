@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>Return Book</h1>
+<form method="post" class="row"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="code" placeholder="Scan / enter Accession No. or ISBN" autofocus required><button class="btn">Return</button></form>
+<h2>Currently issued</h2><table><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Fine now</th><th></th></tr>
+{% for r in rows %}<tr><td>{{r.title}} ({{r.accession_no}})</td><td>{{r.name}} ({{r.member_code}})</td><td>{{r.issue_date}}</td>
+<td class="{{'late' if r.overdue}}">{{r.due_date}}</td><td>Rs {{r.fine_now}}</td>
+<td><form class="inline" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tid" value="{{r.id}}"><button class="btn sm">Return</button></form></td></tr>
+{% else %}<tr><td colspan="6">No books are currently issued.</td></tr>{% endfor %}</table>{% endblock %}
